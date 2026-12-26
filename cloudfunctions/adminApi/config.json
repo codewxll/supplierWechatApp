@@ -1,0 +1,12 @@
+{
+  "triggers": [
+    {
+      "name": "http",
+      "type": "http",
+      "config": {
+        "auth": "none",
+        "methods": ["GET", "POST", "OPTIONS"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "pages": [
+    "pages/supplier/supplier",
+    "pages/admin/admin"
+  ],
+  "window": {
+    "navigationStyle": "custom",
+    "backgroundColor": "#F2EFE7",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

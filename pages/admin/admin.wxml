@@ -1,0 +1,145 @@
+<view class="page">
+
+  <!-- ===== 无权限 / 未配置引导 ===== -->
+  <view class="auth-box" wx:if="{{unauthorized}}">
+    <view class="auth-badge">ADMIN</view>
+    <view class="auth-title">{{unconfigured ? '尚未配置管理员' : '暂无管理权限'}}</view>
+    <view class="auth-desc">
+      {{unconfigured ? '请复制下方 OpenID，到云开发控制台 → 云函数 → adminApi → 环境变量中配置 ADMIN_OPENIDS，保存后返回重试。' : '当前微信不在管理员白名单中，请联系管理员将你的 OpenID 加入 ADMIN_OPENIDS。'}}
+    </view>
+    <view class="openid-row" wx:if="{{myOpenid}}">
+      <text class="openid-text" user-select>{{myOpenid}}</text>
+      <button class="btn-copy" bindtap="copyOpenid">复制</button>
+    </view>
+    <button class="btn-primary-sm" bindtap="retry">配置好了，重试</button>
+  </view>
+
+  <block wx:else>
+    <!-- ===== 搜索栏 ===== -->
+    <view class="toolbar">
+      <view class="search-box">
+        <input
+          class="search-input"
+          value="{{keyword}}"
+          placeholder="搜索供应商名称 / 主营业务"
+          placeholder-class="ph"
+          confirm-type="search"
+          bindinput="onKeywordInput"
+          bindconfirm="onSearch"
+        />
+        <view class="search-clear" wx:if="{{keyword}}" bindtap="onClearKeyword">×</view>
+      </view>
+      <button class="btn-search" bindtap="onSearch">搜索</button>
+    </view>
+
+    <!-- ===== 状态筛选 ===== -->
+    <view class="tabs">
+      <view
+        wx:for="{{statusTabs}}"
+        wx:key="key"
+        class="tab {{activeStatus === item.key ? 'tab-on' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="onPickStatus"
+      >{{item.label}}</view>
+    </view>
+
+    <view class="count-row">
+      <text>共 {{total}} 条记录</text>
+      <text class="count-hint">按上传时间倒序 · 下拉可刷新</text>
+    </view>
+
+    <!-- ===== 列表 ===== -->
+    <view class="empty" wx:if="{{!initialLoading && list.length === 0}}">
+      <view class="empty-title">暂无记录</view>
+      <view class="empty-sub">换个关键词或状态试试</view>
+    </view>
+
+    <view class="list">
+      <view class="card" wx:for="{{list}}" wx:key="_id" data-id="{{item._id}}" bindtap="openDetail">
+        <view class="card-head">
+          <text class="card-name">{{item.name}}</text>
+          <text class="badge badge-{{item.status || 'pending'}}">{{item._statusText}}</text>
+        </view>
+        <view class="card-tags" wx:if="{{item.quality || item.price || item.business}}">
+          <text class="tag" wx:if="{{item.quality}}">质量 {{item.quality}}</text>
+          <text class="tag tag-warm" wx:if="{{item.price}}">价格 {{item.price}}</text>
+          <text class="tag tag-plain" wx:if="{{item.business}}">{{item.business}}</text>
+        </view>
+        <view class="card-meta">
+          <text wx:if="{{item.capacity}}">日产能：{{item.capacity}}</text>
+          <text wx:if="{{item.machines !== '' && item.machines != null}}">设备：{{item.machines}} 台</text>
+        </view>
+        <view class="card-foot">
+          <text>{{item.contact || '未填联系人'}} · {{item.phone || '无联系方式'}}</text>
+          <text class="card-time">{{item._time}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="foot">
+      <text wx:if="{{loading}}">加载中…</text>
+      <text wx:elif="{{list.length > 0 && !hasMore}}">— 没有更多了 —</text>
+    </view>
+  </block>
+
+  <!-- ===== 详情与审核弹层 ===== -->
+  <view class="mask" wx:if="{{detail}}" bindtap="closeDetail" catchtouchmove="noop">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-head">
+        <text class="sheet-title">档案详情</text>
+        <text class="sheet-close" bindtap="closeDetail">×</text>
+      </view>
+
+      <scroll-view class="sheet-body" scroll-y>
+        <view class="d-row">
+          <text class="d-label">供应商名称</text>
+          <text class="d-value d-strong">{{detail.name}}</text>
+        </view>
+        <view class="d-row">
+          <text class="d-label">联系人</text>
+          <text class="d-value">{{detail.contact || '—'}}</text>
+        </view>
+        <view class="d-row">
+          <text class="d-label">联系方式</text>
+          <text class="d-value d-link" bindtap="copyPhone">{{detail.phone || '—'}}（点击复制）</text>
+        </view>
+        <view class="d-row">
+          <text class="d-label">主营业务</text>
+          <text class="d-value">{{detail.business || '—'}}</text>
+        </view>
+        <view class="d-row">
+          <text class="d-label">日产能 / 设备</text>
+          <text class="d-value">{{detail.capacity || '—'}} / {{detail.machines === '' || detail.machines == null ? '—' : detail.machines + ' 台'}}</text>
+        </view>
+        <view class="d-row">
+          <text class="d-label">质量 / 价格</text>
+          <text class="d-value">{{detail.quality || '—'}} / {{detail.price || '—'}}</text>
+        </view>
+        <view class="d-row d-col">
+          <text class="d-label">优劣势</text>
+          <text class="d-value d-block">{{detail.pros || '—'}}</text>
+        </view>
+        <view class="d-row d-col">
+          <text class="d-label">备注信息</text>
+          <text class="d-value d-block">{{detail.remark || '—'}}</text>
+        </view>
+        <view class="d-row">
+          <text class="d-label">上传时间</text>
+          <text class="d-value">{{detail._time}}</text>
+        </view>
+
+        <view class="review-box">
+          <view class="d-label">审核备注</view>
+          <textarea class="review-input" value="{{reviewNote}}" placeholder="填写审核意见（选填）" placeholder-class="ph" bindinput="onNoteInput" maxlength="200" />
+        </view>
+      </scroll-view>
+
+      <view class="sheet-actions">
+        <button class="act act-ghost" data-status="pending" bindtap="setStatus" disabled="{{updating}}">待审核</button>
+        <button class="act act-reject" data-status="rejected" bindtap="setStatus" disabled="{{updating}}">驳回</button>
+        <button class="act act-approve" data-status="approved" bindtap="setStatus" disabled="{{updating}}">通过</button>
+      </view>
+    </view>
+  </view>
+
+</view>

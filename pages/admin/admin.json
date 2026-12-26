@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "供应商档案库",
+  "navigationBarBackgroundColor": "#101E33",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#F2EFE7",
+  "backgroundTextStyle": "dark",
+  "enablePullDownRefresh": true,
+  "onReachBottomDistance": 80,
+  "usingComponents": {}
+}

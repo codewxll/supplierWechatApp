@@ -1,0 +1,240 @@
+<view class="page">
+
+  <!-- ================= 顶部档案头 ================= -->
+  <view class="hero" style="padding-top: {{statusBarHeight + 12}}px">
+    <view class="hero-grid"></view>
+    <view class="hero-glow"></view>
+
+    <view class="hero-meta">
+      <view class="hero-chip">
+        <view class="hero-chip-dot"></view>
+        <text>SL-2026</text>
+      </view>
+      <text class="hero-meta-text">供应商入库采集单</text>
+    </view>
+
+    <view class="hero-title">供应商信息档案</view>
+    <view class="hero-en">SUPPLIER INTAKE DOSSIER</view>
+
+    <view class="hero-progress">
+      <view class="hp-row">
+        <text class="hp-label">填写进度</text>
+        <text class="hp-value">{{progress}}<text class="hp-total"> / {{total}}</text></text>
+      </view>
+      <view class="hp-track">
+        <view class="hp-fill" style="width: {{progressPct}}%"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ================= 01 基本信息 ================= -->
+  <view class="section">
+    <view class="sec-head">
+      <text class="sec-no">01</text>
+      <view class="sec-titles">
+        <text class="sec-title">基本信息</text>
+        <text class="sec-en">IDENTITY</text>
+      </view>
+      <view class="sec-line"></view>
+    </view>
+
+    <view class="card">
+      <view class="field">
+        <view class="f-label">供应商名称<text class="req">*</text></view>
+        <view class="f-control">
+          <input class="f-input" value="{{form.name}}" placeholder="输入名称，或点麦克风语音录入" placeholder-class="ph" data-field="name" bindinput="onInput" />
+          <view class="mic {{recording && activeField === 'name' ? 'mic-on' : ''}}" data-field="name" data-label="供应商名称" bindtap="startVoice">
+            <view class="mic-body"></view>
+            <view class="mic-arc"></view>
+            <view class="mic-stem"></view>
+          </view>
+        </view>
+      </view>
+
+      <view class="field">
+        <view class="f-label">联系人</view>
+        <view class="f-control">
+          <input class="f-input" value="{{form.contact}}" placeholder="如：张伟" placeholder-class="ph" data-field="contact" bindinput="onInput" />
+          <view class="mic {{recording && activeField === 'contact' ? 'mic-on' : ''}}" data-field="contact" data-label="联系人" bindtap="startVoice">
+            <view class="mic-body"></view>
+            <view class="mic-arc"></view>
+            <view class="mic-stem"></view>
+          </view>
+        </view>
+      </view>
+
+      <view class="field-row">
+        <view class="field field-half">
+          <view class="f-label">联系方式</view>
+          <view class="f-control">
+            <input class="f-input" type="number" maxlength="11" value="{{form.phone}}" placeholder="11 位手机号" placeholder-class="ph" data-field="phone" bindinput="onInput" />
+            <view class="mic {{recording && activeField === 'phone' ? 'mic-on' : ''}}" data-field="phone" data-label="联系方式" bindtap="startVoice">
+              <view class="mic-body"></view>
+              <view class="mic-arc"></view>
+              <view class="mic-stem"></view>
+            </view>
+          </view>
+        </view>
+        <view class="field field-half">
+          <view class="f-label">主营业务</view>
+          <view class="f-control">
+            <input class="f-input" value="{{form.business}}" placeholder="如：五金冲压件" placeholder-class="ph" data-field="business" bindinput="onInput" />
+            <view class="mic {{recording && activeField === 'business' ? 'mic-on' : ''}}" data-field="business" data-label="主营业务" bindtap="startVoice">
+              <view class="mic-body"></view>
+              <view class="mic-arc"></view>
+              <view class="mic-stem"></view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ================= 02 产能规模 ================= -->
+  <view class="section">
+    <view class="sec-head">
+      <text class="sec-no">02</text>
+      <view class="sec-titles">
+        <text class="sec-title">产能规模</text>
+        <text class="sec-en">CAPACITY</text>
+      </view>
+      <view class="sec-line"></view>
+    </view>
+
+    <view class="card">
+      <view class="field-row">
+        <view class="field field-half">
+          <view class="f-label">日产能</view>
+          <view class="f-control">
+            <input class="f-input" value="{{form.capacity}}" placeholder="如：5000 件/天" placeholder-class="ph" data-field="capacity" bindinput="onInput" />
+            <view class="mic {{recording && activeField === 'capacity' ? 'mic-on' : ''}}" data-field="capacity" data-label="日产能" bindtap="startVoice">
+              <view class="mic-body"></view>
+              <view class="mic-arc"></view>
+              <view class="mic-stem"></view>
+            </view>
+          </view>
+        </view>
+        <view class="field field-half">
+          <view class="f-label">设备数量</view>
+          <view class="f-control">
+            <input class="f-input" type="number" value="{{form.machines}}" placeholder="如：12 台" placeholder-class="ph" data-field="machines" bindinput="onInput" />
+            <view class="mic {{recording && activeField === 'machines' ? 'mic-on' : ''}}" data-field="machines" data-label="设备数量" bindtap="startVoice">
+              <view class="mic-body"></view>
+              <view class="mic-arc"></view>
+              <view class="mic-stem"></view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ================= 03 水平评级 ================= -->
+  <view class="section">
+    <view class="sec-head">
+      <text class="sec-no">03</text>
+      <view class="sec-titles">
+        <text class="sec-title">水平评级</text>
+        <text class="sec-en">RATING</text>
+      </view>
+      <view class="sec-line"></view>
+    </view>
+
+    <view class="card">
+      <view class="field">
+        <view class="f-label">质量水平</view>
+        <view class="seg">
+          <view
+            wx:for="{{qualityOptions}}"
+            wx:key="index"
+            class="seg-item {{quality === item ? 'seg-on' : ''}}"
+            data-group="quality"
+            data-value="{{item}}"
+            bindtap="onPick"
+          >{{item}}</view>
+        </view>
+      </view>
+
+      <view class="field">
+        <view class="f-label">价格水平</view>
+        <view class="seg">
+          <view
+            wx:for="{{priceOptions}}"
+            wx:key="index"
+            class="seg-item seg-item-warm {{price === item ? 'seg-on-warm' : ''}}"
+            data-group="price"
+            data-value="{{item}}"
+            bindtap="onPick"
+          >{{item}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ================= 04 评估备注 ================= -->
+  <view class="section">
+    <view class="sec-head">
+      <text class="sec-no">04</text>
+      <view class="sec-titles">
+        <text class="sec-title">评估备注</text>
+        <text class="sec-en">REVIEW</text>
+      </view>
+      <view class="sec-line"></view>
+    </view>
+
+    <view class="card">
+      <view class="field">
+        <view class="f-label-row">
+          <view class="f-label">优劣势</view>
+          <view class="mic mic-sm {{recording && activeField === 'pros' ? 'mic-on' : ''}}" data-field="pros" data-label="优劣势" bindtap="startVoice">
+            <view class="mic-body"></view>
+            <view class="mic-arc"></view>
+            <view class="mic-stem"></view>
+          </view>
+        </view>
+        <textarea class="f-textarea" value="{{form.pros}}" placeholder="如：交期稳定、良率高，但报价偏贵、账期短…" placeholder-class="ph" data-field="pros" bindinput="onInput" maxlength="500" />
+        <view class="f-count">{{form.pros.length}} / 500</view>
+      </view>
+
+      <view class="field">
+        <view class="f-label-row">
+          <view class="f-label">备注信息</view>
+          <view class="mic mic-sm {{recording && activeField === 'remark' ? 'mic-on' : ''}}" data-field="remark" data-label="备注信息" bindtap="startVoice">
+            <view class="mic-body"></view>
+            <view class="mic-arc"></view>
+            <view class="mic-stem"></view>
+          </view>
+        </view>
+        <textarea class="f-textarea f-textarea-sm" value="{{form.remark}}" placeholder="其他需要记录的信息…" placeholder-class="ph" data-field="remark" bindinput="onInput" maxlength="300" />
+        <view class="f-count">{{form.remark.length}} / 300</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ================= 操作区 ================= -->
+  <view class="actions">
+    <button class="btn-primary" hover-class="btn-primary-hover" bindtap="onSubmit">
+      <text class="btn-zh">上传信息</text>
+      <text class="btn-en">UPLOAD</text>
+      <text class="btn-arrow">→</text>
+    </button>
+    <button class="btn-ghost" hover-class="btn-ghost-hover" bindtap="onReset">清空重填</button>
+    <view class="admin-entry" wx:if="{{isAdmin}}" bindtap="goAdmin">
+      <text>档案管理（管理员）</text>
+      <text class="admin-entry-arrow">→</text>
+    </view>
+  </view>
+
+  <!-- ================= 语音录入遮罩 ================= -->
+  <view class="mask" wx:if="{{recording}}" catchtouchmove="noop">
+    <view class="mask-card">
+      <view class="eq">
+        <view class="eq-bar" wx:for="{{bars}}" wx:key="index" style="animation-delay: {{index * 0.12}}s"></view>
+      </view>
+      <view class="mask-label">正在录入 · {{activeLabel}}</view>
+      <view class="mask-hint">请清晰朗读内容，说完点击下方结束</view>
+      <button class="mask-stop" hover-class="mask-stop-hover" bindtap="stopVoice">结束录入</button>
+    </view>
+  </view>
+
+</view>

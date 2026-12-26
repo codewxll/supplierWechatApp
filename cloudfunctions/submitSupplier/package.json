@@ -1,0 +1,9 @@
+{
+  "name": "submitsupplier",
+  "version": "1.0.0",
+  "description": "供应商信息上传接口（校验 + 幂等 + 入库）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

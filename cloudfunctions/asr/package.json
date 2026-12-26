@@ -1,0 +1,9 @@
+{
+  "name": "asr",
+  "version": "1.0.0",
+  "description": "语音一句话识别（腾讯云 ASR）",
+  "main": "index.js",
+  "dependencies": {
+    "tencentcloud-sdk-nodejs-asr": "^4.0.0"
+  }
+}

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>供应商信息档案 · 小程序界面预览</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: #1a1d24;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+    font-family: -apple-system, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', sans-serif;
+  }
+  .stage { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .caption { color: #6b7280; font-size: 12px; letter-spacing: 3px; }
+  .caption b { color: #9ca3af; font-weight: 600; }
+
+  .phone {
+    width: 397px;
+    border-radius: 44px;
+    background: #0b0d11;
+    padding: 11px;
+    box-shadow: 0 40px 90px rgba(0,0,0,.55), 0 0 0 1px #2a2e37;
+  }
+  .screen {
+    position: relative;
+    width: 375px;
+    height: 740px;
+    border-radius: 34px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: #F2EFE7;
+    color: #1B2430;
+    scrollbar-width: none;
+  }
+  .screen::-webkit-scrollbar { display: none; }
+
+  /* ===== 状态栏 ===== */
+  .statusbar {
+    position: sticky; top: 0; z-index: 20;
+    height: 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 22px;
+    background: #101E33;
+    color: #F5F1E8;
+    font-size: 12px; font-weight: 600;
+  }
+  .statusbar .icons { display: flex; gap: 5px; align-items: center; font-size: 11px; }
+
+  /* ===== 顶部档案头 ===== */
+  .hero {
+    position: relative; overflow: hidden;
+    background: #101E33; color: #F5F1E8;
+    padding: 6px 24px 44px;
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(245,241,232,.07) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+  .hero-glow {
+    position: absolute; top: -90px; right: -80px;
+    width: 240px; height: 240px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(228,87,46,.28) 0%, rgba(228,87,46,0) 68%);
+  }
+  .hero-meta { position: relative; display: flex; align-items: center; margin-bottom: 20px; }
+  .hero-chip {
+    display: flex; align-items: center;
+    padding: 4px 10px;
+    border: 1px solid rgba(245,241,232,.35);
+    border-radius: 999px;
+    font-size: 10px; letter-spacing: 2px;
+    color: rgba(245,241,232,.85);
+  }
+  .hero-chip-dot { width: 5px; height: 5px; border-radius: 50%; background: #E4572E; margin-right: 6px; }
+  .hero-meta-text { margin-left: 10px; font-size: 11px; letter-spacing: 1.5px; color: rgba(245,241,232,.55); }
+  .hero-title { position: relative; font-size: 30px; font-weight: 700; letter-spacing: 3px; line-height: 1.2; }
+  .hero-en { position: relative; margin-top: 7px; font-size: 10px; letter-spacing: 5px; color: rgba(245,241,232,.45); }
+  .hero-progress { position: relative; margin-top: 24px; }
+  .hp-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
+  .hp-label { font-size: 11px; letter-spacing: 1.5px; color: rgba(245,241,232,.55); }
+  .hp-value { font-size: 16px; font-weight: 700; color: #E4572E; }
+  .hp-total { font-size: 11px; font-weight: 400; color: rgba(245,241,232,.45); }
+  .hp-track { height: 3px; border-radius: 999px; background: rgba(245,241,232,.14); overflow: hidden; }
+  .hp-fill { height: 100%; width: 50%; border-radius: 999px; background: linear-gradient(90deg,#E4572E,#F0865B); }
+
+  /* ===== 分区 ===== */
+  .section { padding: 0 16px; }
+  .section.first { margin-top: 24px; }
+  .section + .section { margin-top: 28px; }
+  .sec-head { display: flex; align-items: flex-end; margin-bottom: 12px; }
+  .sec-no {
+    font-size: 26px; font-weight: 700; line-height: .9;
+    color: transparent; -webkit-text-stroke: 1px #B9B09D;
+    margin-right: 10px;
+  }
+  .sec-titles { display: flex; flex-direction: column; }
+  .sec-title { font-size: 16px; font-weight: 700; letter-spacing: 1.5px; color: #1B2430; }
+  .sec-en { margin-top: 2px; font-size: 9px; letter-spacing: 3px; color: #A79E8B; }
+  .sec-line { flex: 1; height: 1px; background: #DDD6C4; margin-left: 12px; margin-bottom: 5px; }
+
+  .card {
+    background: #FCFBF6;
+    border: 1px solid #E4DFD2;
+    border-radius: 12px;
+    padding: 4px 16px 6px;
+    box-shadow: 0 5px 15px rgba(27,36,48,.06);
+  }
+
+  .field { padding: 13px 0; }
+  .field + .field { border-top: 1px solid #EFEBDF; }
+  .field-row { display: flex; gap: 12px; }
+  .field-half { flex: 1; min-width: 0; }
+  .f-label { font-size: 11.5px; letter-spacing: 1.5px; color: #8B8477; margin-bottom: 9px; }
+  .f-label-row { display: flex; justify-content: space-between; align-items: center; }
+  .req { color: #E4572E; margin-left: 3px; }
+  .f-control {
+    display: flex; align-items: center;
+    background: #F5F2EA; border: 1px solid #E9E3D4; border-radius: 8px;
+    padding: 0 6px 0 14px;
+  }
+  .f-input { flex: 1; min-width: 0; height: 46px; font-size: 15px; color: #1B2430; border: none; outline: none; background: transparent; }
+  .f-input::placeholder, .f-textarea::placeholder { color: #BDB5A3; font-size: 13.5px; }
+  .f-textarea {
+    width: 100%; min-height: 90px;
+    background: #F5F2EA; border: 1px solid #E9E3D4; border-radius: 8px;
+    padding: 12px 14px; font-size: 15px; line-height: 1.6; color: #1B2430;
+    outline: none; resize: none; font-family: inherit;
+  }
+  .f-textarea-sm { min-height: 65px; }
+  .f-count { text-align: right; font-size: 10px; color: #BDB5A3; margin-top: 5px; }
+
+  /* ===== 麦克风 ===== */
+  .mic {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    width: 34px; height: 34px; border-radius: 50%;
+    background: #FCFBF6; border: 1px solid #DED7C6;
+    flex-shrink: 0; cursor: pointer;
+  }
+  .mic-sm { width: 30px; height: 30px; }
+  .mic-body { width: 7.5px; height: 12px; border-radius: 5px; background: #5C6B80; }
+  .mic-arc {
+    width: 15px; height: 7.5px;
+    border-left: 1.5px solid #5C6B80; border-right: 1.5px solid #5C6B80; border-bottom: 1.5px solid #5C6B80;
+    border-radius: 0 0 15px 15px; margin-top: -2px;
+  }
+  .mic-stem { width: 1.5px; height: 4px; background: #5C6B80; }
+
+  /* ===== 评级分段 ===== */
+  .seg { display: flex; gap: 9px; }
+  .seg-item {
+    flex: 1; height: 42px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid #DDD6C4; border-radius: 7px;
+    background: #F5F2EA; font-size: 14px; letter-spacing: 2px; color: #5C6B80;
+    cursor: pointer; transition: all .2s;
+  }
+  .seg-on { background: #101E33; border-color: #101E33; color: #F5F1E8; box-shadow: 0 4px 9px rgba(16,30,51,.25); }
+  .seg-on-warm { background: #E4572E; border-color: #E4572E; color: #FFF3EC; box-shadow: 0 4px 9px rgba(228,87,46,.3); }
+
+  /* ===== 操作区 ===== */
+  .actions { padding: 32px 16px 48px; }
+  .btn-primary {
+    position: relative; width: 100%;
+    display: flex; align-items: center; justify-content: center;
+    height: 56px; border-radius: 10px;
+    background: #101E33; color: #F5F1E8;
+    border: none; cursor: pointer; overflow: hidden;
+  }
+  .btn-primary::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: #E4572E; }
+  .btn-zh { font-size: 17px; font-weight: 700; letter-spacing: 4px; }
+  .btn-en { margin-left: 9px; font-size: 10px; letter-spacing: 2.5px; color: rgba(245,241,232,.5); }
+  .btn-arrow { margin-left: 9px; font-size: 16px; color: #E4572E; }
+  .btn-ghost {
+    margin-top: 12px; width: 100%; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid #CFC7B4; border-radius: 10px;
+    background: none; font-size: 13.5px; letter-spacing: 2.5px; color: #8B8477; cursor: pointer;
+  }
+
+  /* ===== 语音遮罩 ===== */
+  .mask {
+    position: absolute; inset: 0; z-index: 99;
+    background: rgba(16,30,51,.85);
+    display: none; align-items: center; justify-content: center;
+  }
+  .mask.show { display: flex; }
+  .mask-card {
+    width: 280px; background: #FCFBF6; border-radius: 16px;
+    padding: 36px 28px 32px;
+    display: flex; flex-direction: column; align-items: center;
+    box-shadow: 0 15px 40px rgba(0,0,0,.35);
+  }
+  .eq { display: flex; align-items: center; gap: 7px; height: 48px; margin-bottom: 20px; }
+  .eq-bar {
+    width: 5px; height: 12px; border-radius: 999px; background: #E4572E;
+    animation: eqBounce .9s ease-in-out infinite;
+  }
+  @keyframes eqBounce { 0%,100% { transform: scaleY(.5);} 50% { transform: scaleY(3.2);} }
+  .mask-label { font-size: 16px; font-weight: 700; letter-spacing: 1.5px; color: #1B2430; }
+  .mask-hint { margin-top: 8px; font-size: 12px; letter-spacing: 1px; color: #8B8477; }
+  .mask-stop {
+    margin-top: 24px; width: 100%; height: 48px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 999px; background: #101E33; color: #F5F1E8;
+    font-size: 15px; letter-spacing: 3px; border: none; cursor: pointer;
+  }
+  .mask-stop:hover { background: #E4572E; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="caption">供应商信息搜集小程序 · <b>界面预览</b>（点击任意麦克风可演示语音遮罩）</div>
+  <div class="phone">
+    <div class="screen">
+
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="icons">📶 🔋</span>
+      </div>
+
+      <!-- 顶部档案头 -->
+      <div class="hero">
+        <div class="hero-grid"></div>
+        <div class="hero-glow"></div>
+        <div class="hero-meta">
+          <div class="hero-chip"><div class="hero-chip-dot"></div>SL-2026</div>
+          <span class="hero-meta-text">供应商入库采集单</span>
+        </div>
+        <div class="hero-title">供应商信息档案</div>
+        <div class="hero-en">SUPPLIER INTAKE DOSSIER</div>
+        <div class="hero-progress">
+          <div class="hp-row">
+            <span class="hp-label">填写进度</span>
+            <span class="hp-value">5<span class="hp-total"> / 10</span></span>
+          </div>
+          <div class="hp-track"><div class="hp-fill"></div></div>
+        </div>
+      </div>
+
+      <!-- 01 基本信息 -->
+      <div class="section first">
+        <div class="sec-head">
+          <span class="sec-no">01</span>
+          <div class="sec-titles"><span class="sec-title">基本信息</span><span class="sec-en">IDENTITY</span></div>
+          <div class="sec-line"></div>
+        </div>
+        <div class="card">
+          <div class="field">
+            <div class="f-label">供应商名称<span class="req">*</span></div>
+            <div class="f-control">
+              <input class="f-input" value="东莞市恒力五金制品有限公司">
+              <div class="mic" onclick="showMask('供应商名称')"><div class="mic-body"></div><div class="mic-arc"></div><div class="mic-stem"></div></div>
+            </div>
+          </div>
+          <div class="field">
+            <div class="f-label">联系人</div>
+            <div class="f-control">
+              <input class="f-input" value="张伟">
+              <div class="mic" onclick="showMask('联系人')"><div class="mic-body"></div><div class="mic-arc"></div><div class="mic-stem"></div></div>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-row">
+              <div class="field-half">
+                <div class="f-label">联系方式</div>
+                <div class="f-control">
+                  <input class="f-input" value="138 2611 0532">
+                  <div class="mic" onclick="showMask('联系方式')"><div class="mic-body"></div><div class="mic-arc"></div><div class="mic-stem"></div></div>
+                </div>
+              </div>
+              <div class="field-half">
+                <div class="f-label">主营业务</div>
+                <div class="f-control">
+                  <input class="f-input" placeholder="如：五金冲压件">
+                  <div class="mic" onclick="showMask('主营业务')"><div class="mic-body"></div><div class="mic-arc"></div><div class="mic-stem"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 02 产能规模 -->
+      <div class="section">
+        <div class="sec-head">
+          <span class="sec-no">02</span>
+          <div class="sec-titles"><span class="sec-title">产能规模</span><span class="sec-en">CAPACITY</span></div>
+          <div class="sec-line"></div>
+        </div>
+        <div class="card">
+          <div class="field">
+            <div class="field-row">
+              <div class="field-half">
+                <div class="f-label">日产能</div>
+                <div class="f-control">
+                  <input class="f-input" value="5000 件/天">
+                  <div class="mic" onclick="showMask('日产能')"><div class="mic-body"></div><div class="mic-arc"></div><div class="mic-stem"></div></div>
+                </div>
+              </div>
+              <div class="field-half">
+                <div class="f-label">设备数量</div>
+                <div class="f-control">
+                  <input class="f-input" placeholder="如：12 台">
+                  <div class="mic" onclick="showMask('设备数量')"><div class="mic-body"></div><div class="mic-arc"></div><div class="mic-stem"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 03 水平评级 -->
+      <div class="section">
+        <div class="sec-head">
+          <span class="sec-no">03</span>
+          <div class="sec-titles"><span class="sec-title">水平评级</span><span class="sec-en">RATING</span></div>
+          <div class="sec-line"></div>
+        </div>
+        <div class="card">
+          <div class="field">
+            <div class="f-label">质量水平</div>
+            <div class="seg">
+              <div class="seg-item seg-on">优</div>
+              <div class="seg-item">良</div>
+              <div class="seg-item">中</div>
+              <div class="seg-item">差</div>
+            </div>
+          </div>
+          <div class="field">
+            <div class="f-label">价格水平</div>
+            <div class="seg">
+              <div class="seg-item seg-item-warm">高</div>
+              <div class="seg-item seg-item-warm seg-on-warm">中</div>
+              <div class="seg-item seg-item-warm">低</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 04 评估备注 -->
+      <div class="section">
+        <div class="sec-head">
+          <span class="sec-no">04</span>
+          <div class="sec-titles"><span class="sec-title">评估备注</span><span class="sec-en">REVIEW</span></div>
+          <div class="sec-line"></div>
+        </div>
+        <div class="card">
+          <div class="field">
+            <div class="f-label-row">
+              <div class="f-label">优劣势</div>
+              <div class="mic mic-sm" onclick="showMask('优劣势')"><div class="mic-body"></div><div class="mic-arc"></div><div class="mic-stem"></div></div>
+            </div>
+            <textarea class="f-textarea">交期稳定、良率高；报价偏贵、账期短。</textarea>
+            <div class="f-count">18 / 500</div>
+          </div>
+          <div class="field">
+            <div class="f-label-row">
+              <div class="f-label">备注信息</div>
+              <div class="mic mic-sm" onclick="showMask('备注信息')"><div class="mic-body"></div><div class="mic-arc"></div><div class="mic-stem"></div></div>
+            </div>
+            <textarea class="f-textarea f-textarea-sm" placeholder="其他需要记录的信息…"></textarea>
+            <div class="f-count">0 / 300</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 操作区 -->
+      <div class="actions">
+        <button class="btn-primary"><span class="btn-zh">上传信息</span><span class="btn-en">UPLOAD</span><span class="btn-arrow">→</span></button>
+        <button class="btn-ghost">清空重填</button>
+      </div>
+
+      <!-- 语音遮罩 -->
+      <div class="mask" id="voiceMask">
+        <div class="mask-card">
+          <div class="eq">
+            <div class="eq-bar" style="animation-delay:0s"></div>
+            <div class="eq-bar" style="animation-delay:.12s"></div>
+            <div class="eq-bar" style="animation-delay:.24s"></div>
+            <div class="eq-bar" style="animation-delay:.36s"></div>
+            <div class="eq-bar" style="animation-delay:.48s"></div>
+          </div>
+          <div class="mask-label">正在录入 · <span id="maskField">供应商名称</span></div>
+          <div class="mask-hint">请清晰朗读内容，说完点击下方结束</div>
+          <button class="mask-stop" onclick="hideMask()">结束录入</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<script>
+  function showMask(field) {
+    document.getElementById('maskField').textContent = field;
+    document.getElementById('voiceMask').classList.add('show');
+  }
+  function hideMask() {
+    document.getElementById('voiceMask').classList.remove('show');
+  }
+  document.querySelectorAll('.seg').forEach(function (seg) {
+    seg.addEventListener('click', function (e) {
+      var item = e.target.closest('.seg-item');
+      if (!item) return;
+      var wasOn = item.classList.contains('seg-on') || item.classList.contains('seg-on-warm');
+      seg.querySelectorAll('.seg-item').forEach(function (el) {
+        el.classList.remove('seg-on', 'seg-on-warm');
+      });
+      if (!wasOn) item.classList.add(item.classList.contains('seg-item-warm') ? 'seg-on-warm' : 'seg-on');
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "adminapi",
+  "version": "1.0.0",
+  "description": "供应商档案管理接口（白名单鉴权 + 查询 + 审核）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
